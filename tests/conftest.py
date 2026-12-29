@@ -91,6 +91,46 @@ def edge_case_quality_df() -> pd.DataFrame:
 
 
 @pytest.fixture
+def synthetic_leaky_binary_df() -> pd.DataFrame:
+    """Mandatory deterministic synthetic leaky binary dataset (n=200, seed=42).
+
+    Contains clean numeric/categorical features, a noisy target copy
+    (`y + rng.normal(0, 0.05)`), 15% exact duplicated rows (30/200),
+    and jittered near-duplicate rows (sigma=1e-3).
+    """
+    rng = np.random.default_rng(42)
+    n_base = 154
+    n_near = 16
+    n_exact = 30  # 30 / 200 = 15.0% exact duplicated rows
+
+    target_base = rng.permutation(
+        np.array([0] * (n_base // 2) + [1] * (n_base - n_base // 2), dtype="int64")
+    )
+    base_df = pd.DataFrame(
+        {
+            "num_a": rng.normal(0.0, 1.0, size=n_base),
+            "num_b": rng.uniform(10.0, 50.0, size=n_base),
+            "num_c": rng.normal(5.0, 2.0, size=n_base),
+            "num_d": rng.uniform(-10.0, 10.0, size=n_base),
+            "cat_a": rng.choice(["low", "med", "high"], size=n_base),
+            "leaky_target_copy": target_base + rng.normal(0.0, 0.05, size=n_base),
+            "target": target_base,
+        }
+    )
+
+    # Create jittered near-duplicates from the first n_near base rows
+    near_df = base_df.iloc[:n_near].copy()
+    for col in ("num_a", "num_b", "num_c", "num_d", "leaky_target_copy"):
+        near_df[col] = near_df[col] + rng.normal(0.0, 1e-3, size=n_near)
+
+    # Create 15% exact duplicate rows (30 of 200) from the first n_exact base rows
+    exact_df = base_df.iloc[:n_exact].copy()
+
+    combined = pd.concat([base_df, near_df, exact_df], ignore_index=True)
+    return combined
+
+
+@pytest.fixture
 def clean_binary_csv(tmp_path: Path, clean_binary_df: pd.DataFrame) -> Path:
     """Write clean_binary_df to a temporary CSV file."""
     csv_path = tmp_path / "clean_binary.csv"
