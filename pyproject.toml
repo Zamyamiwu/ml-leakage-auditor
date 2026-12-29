@@ -1,0 +1,29 @@
+[project]
+name = "ml-leakage-auditor"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Zamyamiwu", email = "266195223+Zamyamiwu@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "numpy>=2.6.0",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "typer>=0.30.3",
+    "xgboost>=3.5.0",
+]
+
+[project.scripts]
+ml-leakage-auditor = "ml_leakage_auditor:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
