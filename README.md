@@ -1,4 +1,5 @@
 # ml-leakage-auditor
+[![CI](https://github.com/Zamyamiwu/ml-leakage-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/Zamyamiwu/ml-leakage-auditor/actions/workflows/ci.yml)
 
 `ml-leakage-auditor` (`ml-audit`) is a deterministic Python CLI that audits tabular CSV datasets for data-quality issues and statistical leakage, runs leak-free Random Forest and XGBoost cross-validation baselines, and outputs a structured Markdown report.
 
