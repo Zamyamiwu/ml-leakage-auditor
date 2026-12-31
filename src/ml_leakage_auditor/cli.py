@@ -8,6 +8,11 @@ from typing import Annotated
 import typer
 
 from ml_leakage_auditor.evaluator import evaluate_baselines
+from ml_leakage_auditor.explainer import (
+    ExplainerError,
+    build_audit_summary,
+    generate_explanation,
+)
 from ml_leakage_auditor.leakage import audit_leakage
 from ml_leakage_auditor.profiler import profile_csv
 from ml_leakage_auditor.report import build_audit_report, render_markdown_report
@@ -46,6 +51,16 @@ def audit(
             help="Output path for the generated Markdown report.",
         ),
     ] = Path("audit_report.md"),
+    explain: Annotated[
+        bool,
+        typer.Option(
+            "--explain",
+            help=(
+                "Send the aggregated audit summary to an OpenAI-compatible LLM "
+                "and print a plain-English executive summary."
+            ),
+        ),
+    ] = False,
 ) -> None:
     """Run profiling, leakage checks, leak-free CV baselines, and write Markdown report."""
     try:
@@ -65,6 +80,18 @@ def audit(
         f"Audit complete | Overall Status: {report.overall_severity} | "
         f"Task: {profile.task_type} | Report: {out}"
     )
+
+    if explain:
+        audit_summary = build_audit_summary(report)
+        try:
+            explanation = generate_explanation(audit_summary)
+        except ExplainerError as exc:
+            typer.echo(f"Error: {exc}", err=True)
+            raise typer.Exit(code=1) from exc
+
+        typer.echo("")
+        typer.echo("## Executive Summary (LLM)")
+        typer.echo(explanation)
 
 
 if __name__ == "__main__":
